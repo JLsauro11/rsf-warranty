@@ -11,50 +11,7 @@ class SRFController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = WarrantyRegistration::whereHas('product', function ($q) {
-                $q->where('product_code', 'srf');
-            })->with([
-                'product',
-                'productName' => function ($q) {
-                    $q->withTrashed();  // Includes soft-deleted productName records
-                }
-            ])->orderBy('created_at', 'desc');
-
-            // 2. Apply date range filtering on the same $query
-            if ($request->filled('from_date')) {
-                $query->whereDate('purchase_date', '>=', $request->from_date);
-            }
-
-            if ($request->filled('to_date')) {
-                $query->whereDate('purchase_date', '<=', $request->to_date);
-            }
-
-            $query->orderBy('created_at', 'desc');
-
-            // 3. Execute the query
-            $registrations = $query->get();
-
-            $data = $registrations->map(function ($registration) {
-                return [
-                    'id' => $registration->id,
-                    'first_name' => $registration->first_name,
-                    'last_name' => $registration->last_name,
-                    'contact_no' => $registration->contact_no,
-                    'product' => $registration->product ? $registration->product->product_label : null,
-                    'product_name' => $registration->productName ? $registration->productName->model_label : null,
-                    'serial_no' => $registration->serial_no,
-                    'purchase_date' => $registration->purchase_date ? $registration->purchase_date->format('Y-m-d') : '',
-                    'created_at' => $registration->created_at ? $registration->created_at->format('Y-m-d H:i:s') : '',
-                    'receipt_no' => $registration->receipt_no,
-                    'receipt_image_path' => $registration->receipt_image_path ? url(ltrim($registration->receipt_image_path, '/')) : null,
-                    'product_image_path' => $registration->product_image_path ? url(ltrim($registration->product_image_path, '/')) : null,
-                    'store_name' => $registration->store_name,
-                    'facebook_account_link' => $registration->facebook_account_link,
-                    'status' => $registration->status,
-                ];
-            });
-
-            return response()->json(['data' => $data]);
+            return WarrantyTable::response($request, 'srf');
         }
 
         return view('srf.index');

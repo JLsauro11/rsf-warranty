@@ -207,6 +207,7 @@
 @push ('js')
 
 <script src="{{ asset('assets/js/warranty-date-filter.js') }}"></script>
+<script src="{{ asset('assets/js/warranty-pdf-export.js') }}"></script>
 <script>
 
     var userRole = @json(auth()->user()->role);
@@ -230,10 +231,11 @@
         var table = $("#srf-warranty").DataTable({
             scrollX: true,
             autoWidth: true,
-//            processing: true,
+            processing: true,
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50, 100], [5, 10, 25, 50, 100]],
-            serverSide: false,
+            serverSide: true,
+            searchDelay: 350,
             ajax: {
                 url: ajaxUrl,
                 data: function(d) {
@@ -241,9 +243,7 @@
                     d.from_date = $('#fromDate').val();
                     d.to_date = $('#toDate').val();
                 },
-                dataSrc: function(json) {
-                    return json.data;
-                }
+                dataSrc: 'data'
             },
             order: [[14, 'desc']],
             columnDefs: [
@@ -265,7 +265,7 @@
             initComplete: function() {
                 const api = this.api();
                 requestAnimationFrame(function() {
-                    api.columns.adjust().draw(false);
+                    api.columns.adjust();
                 });
             },
             columns: [
@@ -378,6 +378,7 @@ ${data.charAt(0).toUpperCase() + data.slice(1)}
             buttons: [
                 {
                     extend: 'pdfHtml5',
+                    action: exportWarrantyPdf,
                     className: 'warranty-pdf-btn srf-pdf-btn',
                     text: '<i class="fas fa-file-pdf" aria-hidden="true"></i><span>Export PDF</span>',
                     titleAttr: 'Export filtered warranty records to PDF',

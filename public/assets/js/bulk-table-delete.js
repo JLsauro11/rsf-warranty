@@ -107,7 +107,9 @@
             // Keep the bulk-selection state in sync with the actual DataTable data.
             // This is especially important when a selected row is removed through
             // the row-level/single delete action and the table is reloaded.
-            pruneMissingSelections();
+            // Server-side tables only hold the current page in memory. A row
+            // absent from this page can still be selected on another page.
+            if (!table.settings()[0].oFeatures.bServerSide) pruneMissingSelections();
 
             $container.find('tbody ' + rowSelector).each(function () {
                 this.checked = selected.has(String(this.value));

@@ -40,8 +40,10 @@
     <link rel="stylesheet" href="{{ asset('assets/css/plugins.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/kaiadmin.min.css') }}" />
 
+    @if(request()->routeIs('admin.rs8.*', 'admin.srf.*', 'csr_rs8.rs8.*', 'csr_srf.srf.*'))
     <!-- DataTables Buttons CSS for export buttons -->
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css" />
+    @endif
     @stack('css')
     <link rel="stylesheet" href="{{ asset('assets/css/rs8-srf-theme.css') }}" />
 
@@ -83,12 +85,12 @@
 <script src="{{ asset('assets/js/plugin/datatables/datatables.min.js') }}"></script>
 
 <!-- DataTables Buttons scripts and dependencies -->
+@if(request()->routeIs('admin.rs8.*', 'admin.srf.*', 'csr_rs8.rs8.*', 'csr_srf.srf.*'))
 <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+@endif
 
 
 <!-- Bootstrap Notify -->
@@ -129,7 +131,7 @@
             // DataTables measures column widths when it is initialized.
             // Recalculate after the sidebar width transition has finished.
             if ($.fn.dataTable) {
-                $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust().draw(false);
+                $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
             }
 
             $('.table-responsive, .dataTables_wrapper, table.dataTable').css('width', '100%');

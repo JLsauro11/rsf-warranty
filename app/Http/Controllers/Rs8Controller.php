@@ -12,42 +12,7 @@ class Rs8Controller extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = WarrantyRegistration::whereHas('product', function ($q) {
-                $q->where('product_code', 'rs8');
-            })->with(['product', 'productName' => function ($q) { $q->withTrashed(); }])
-                ->orderBy('created_at', 'desc');
-
-            if ($request->filled('from_date')) {
-                $query->whereDate('purchase_date', '>=', $request->from_date);
-            }
-            if ($request->filled('to_date')) {
-                $query->whereDate('purchase_date', '<=', $request->to_date);
-            }
-
-            $registrations = $query->get();
-
-            $data = $registrations->map(function ($registration) {
-                return [
-                    'id' => $registration->id,
-                    'first_name' => $registration->first_name,
-                    'last_name' => $registration->last_name,
-                    'contact_no' => $registration->contact_no,
-                    'product' => $registration->product?->product_label,
-                'product_name' => $registration->productName?->model_label,
-                'serial_no' => $registration->serial_no,
-                'purchase_date' => $registration->purchase_date?->format('Y-m-d'),
-                'receipt_no' => $registration->receipt_no,
-                'store_name' => $registration->store_name,
-                'facebook_account_link' => $registration->facebook_account_link,
-                'status' => $registration->status,
-                'created_at' => $registration->created_at?->format('Y-m-d H:i:s'),
-                // ONLY URLS - NO BASE64
-                'receipt_image_path' => $registration->receipt_image_path ? url(ltrim($registration->receipt_image_path, '/')) : null,
-                'product_image_path' => $registration->product_image_path ? url(ltrim($registration->product_image_path, '/')) : null,
-            ];
-        });
-
-            return response()->json(['data' => $data]);
+            return WarrantyTable::response($request, 'rs8');
         }
         return view('rs8.index');
     }

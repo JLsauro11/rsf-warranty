@@ -123,7 +123,7 @@
             applyButton.disabled = true;
 
             table.ajax.reload(function () {
-                const count = table.rows({ search: 'applied' }).count();
+                const count = table.page.info().recordsDisplay;
                 const rangeText = describeRange();
                 const noun = count === 1 ? 'record' : 'records';
                 const isFiltered = Boolean(fromInput.value || toInput.value);
@@ -137,7 +137,7 @@
 
                 applyButton.disabled = false;
                 updatePresetState();
-                table.columns.adjust().draw(false);
+                table.columns.adjust();
             }, resetPaging !== false);
         }
 
